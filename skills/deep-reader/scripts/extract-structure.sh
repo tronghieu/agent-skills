@@ -64,6 +64,10 @@ BEGIN {
   #    "Deuxième partie"). Matched against the accent-folded line, so these
   #    patterns stay ASCII.
   re_fr_num   = "^(chapitre|livre|partie|tome|section|acte)[[:blank:]]+([0-9]+|[ivxlcdm]+|premier|premiere|second|seconde|deuxieme|troisieme|quatrieme|cinquieme|sixieme|septieme|huitieme|neuvieme|dixieme|onzieme|douzieme)([[:blank:]:.,-]|$)"
+  # 5b. The same French sections with the ordinal first, which is the other
+  #     common printing order: "Deuxième partie", "Premier livre", "Seconde
+  #     partie". Documented in SKILL.md, so it has to be matched here too.
+  re_fr_ord   = "^(premier|premiere|second|seconde|deuxieme|troisieme|quatrieme|cinquieme|sixieme|septieme|huitieme|neuvieme|dixieme|onzieme|douzieme)[[:blank:]]+(chapitre|livre|partie|tome|section|acte)([[:blank:]:.,-]|$)"
   # 6. French structural headings (front/back matter), optionally followed by a
   #    short label ("Annexe A") or a trailing colon/period.
   re_fr_struct = "^(preface|avant-propos|avertissement|dedicace|epigraphe|introduction|prologue|table des matieres|sommaire|conclusion|epilogue|postface|annexe|appendice|glossaire|bibliographie|references|index|remerciements|notes|cahier|hors-texte)([[:blank:]]+[a-z0-9]+)?[:.]?[[:blank:]]*$"
@@ -80,7 +84,7 @@ BEGIN {
   lower = tolower(line)
   folded = tolower(fold_accents(line))
   if (lower ~ re_en_num || line ~ re_vi_num || line ~ re_numbered || lower ~ re_struct \
-      || folded ~ re_fr_num || folded ~ re_fr_struct) {
+      || folded ~ re_fr_num || folded ~ re_fr_ord || folded ~ re_fr_struct) {
     print "- [p. " page "] " line
   }
 }

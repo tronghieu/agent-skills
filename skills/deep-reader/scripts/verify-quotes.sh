@@ -102,31 +102,59 @@ function first_n_words(s, n,    c, arr, out, i, lim) {
 }
 
 # Extracts quoted spans (>=5 words) from a line. Curly double quotes, French
-# guillemets « » and low-9 quotes „ are folded to straight quotes first, so a
-# single scan handles every style; the returned text is used only for the
-# human-readable preview.
-function extract_quotes(line,    conv, i, start, end, span, n) {
+# guillemets « » and low-9 quotes „ are folded to single-byte sentinels first,
+# then the scan tracks nesting depth: a typographic quote nested inside another
+# one no longer desynchronises the pairing. Folding every mark to a plain `"`
+# used to pair the lead-in with the opening guillemet, so the quotation itself
+# was either never compared (checked=0, exit 0 — a silent green light) or
+# replaced by its tail. Nested marks are consistent — « … » inside “ … ” — so
+# depth counting is the cheap correct answer. The returned text is used only
+# for the human-readable preview.
+function emit_span(n, conv, start, i,    span) {
+  span = substr(conv, start + 1, i - start - 1)
+  gsub(/\001|\002/, "", span)
+  gsub(/^[[:blank:]]+|[[:blank:]]+$/, "", span)
+  if (wordcount(span) >= 5) {
+    n++
+    found[n] = span
+  }
+  return n
+}
+
+function extract_quotes(line,    conv, i, c, depth, start, n) {
   conv = line
-  gsub(/“/, "\"", conv)
-  gsub(/”/, "\"", conv)
-  gsub(/«/, "\"", conv)
-  gsub(/»/, "\"", conv)
-  gsub(/„/, "\"", conv)
+  gsub(/“|«|„/, "\001", conv)   # openers -> one sentinel
+  gsub(/”|»/, "\002", conv)     # closers -> another
   n = 0
-  i = 1
-  while (1) {
-    start = index(substr(conv, i), "\"")
-    if (start == 0) break
-    start = i + start - 1
-    end = index(substr(conv, start + 1), "\"")
-    if (end == 0) break
-    end = start + end
-    span = substr(conv, start + 1, end - start - 1)
-    if (wordcount(span) >= 5) {
-      n++
-      found[n] = span
+  depth = 0
+  start = 0
+  for (i = 1; i <= length(conv); i++) {
+    c = substr(conv, i, 1)
+    if (c == "\001") {
+      if (depth == 0) {
+        start = i
+        depth = 1
+      } else {
+        depth++
+      }
+    } else if (c == "\002") {
+      if (depth == 1) {
+        n = emit_span(n, conv, start, i)
+        depth = 0
+      } else if (depth > 1) {
+        depth--
+      }
+    } else if (c == "\"") {
+      # A straight double quote is both opener and closer; outside any
+      # typographic pair it toggles, and inside one it is left alone.
+      if (depth == 0) {
+        start = i
+        depth = 1
+      } else if (depth == 1) {
+        n = emit_span(n, conv, start, i)
+        depth = 0
+      }
     }
-    i = end + 1
   }
   return n
 }

@@ -11,7 +11,7 @@ description: >-
   a source file and the user asks a follow-up question about that book. Not for
   short documents (under ~30 pages) that fit in context; read those directly.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Deep Reader
@@ -255,7 +255,10 @@ bash ./scripts/verify-quotes.sh <workspace>
 For every `FAIL` or `NEAR` line, re-open the cited pages with `read-pages.sh`
 and fix either the quote text or the page number, then re-run until it exits
 0. This catches fabricated quotes and off-by-a-page citations, but it can only
-check quotes — it can't check paraphrase.
+check quotes — it can't check paraphrase. Straight quotes, curly quotes,
+French guillemets `« … »` and low-9 quotes are all scanned, including a quote
+nested inside another one (`“Il crie : « … »”`), where the whole outer quote is
+checked — so words before the inner quote are verified too, not skipped.
 
 So finish by hand: pick the 5–10 most load-bearing paraphrased claims in
 `synthesis.md` and re-verify them by targeted re-reading of the cited pages.

@@ -586,6 +586,12 @@ Table des matières
 Annexe A
 [[page 7]]
 Remerciements
+[[page 8]]
+Deuxième partie
+[[page 9]]
+Premier livre
+[[page 10]]
+Seconde partie
 EOF
 runcap "$SCRIPT_DIR/extract-structure.sh" "$FR_TXT"
 expect_exit "extract-structure: French fixture -> exit 0" 0
@@ -596,6 +602,51 @@ expect_stdout_has "extract-structure: finds Table des matières" "Table des mati
 expect_stdout_has "extract-structure: finds ÉPILOGUE" "ÉPILOGUE"
 expect_stdout_has "extract-structure: finds Annexe A" "Annexe A"
 expect_stdout_has "extract-structure: finds Remerciements" "Remerciements"
+expect_stdout_has "extract-structure: finds Deuxième partie (ordinal first)" "Deuxième partie"
+expect_stdout_has "extract-structure: finds Premier livre (ordinal first)" "Premier livre"
+expect_stdout_has "extract-structure: finds Seconde partie (ordinal first)" "Seconde partie"
+echo
+
+# =====================================================================
+# 7. Nested quotes (regression: a typographic quote inside another one)
+# =====================================================================
+# Folding every mark to a straight quote paired the lead-in with the opening
+# guillemet, so the quotation itself was never compared: the note passed with
+# checked=0 and exit 0, a silent green light. The outer quote must now be
+# checked as a whole, so a wrong lead-in has to fail.
+FR_NEST_WS="$WORKDIR/fr-nested-workspace"
+mkdir -p "$FR_NEST_WS/notes"
+cat > "$FR_NEST_WS/source.txt" << 'EOF'
+[[page 1]]
+Rien à citer sur cette page, seulement des mots ordinaires.
+[[page 2]]
+Il crie : la phrase que nous allons citer se trouve sur cette page précise du livre.
+EOF
+
+cat > "$FR_NEST_WS/notes/nested.md" << 'EOF'
+Comme le note le narrateur : “Il crie : « La phrase que nous allons citer se trouve sur cette page précise du livre »” (p. 2).
+EOF
+runcap "$SCRIPT_DIR/verify-quotes.sh" "$FR_NEST_WS"
+expect_exit "verify-quotes: nested guillemets -> exit 0" 0
+expect_json_field "verify-quotes: nested guillemets are scanned (checked=1)" "$LAST_STDOUT" "checked" "1"
+expect_json_field "verify-quotes: nested guillemets are verified (ok=1)" "$LAST_STDOUT" "ok" "1"
+
+# Same note, opening words altered: the lead-in is part of the quote, and the
+# quotation must not be checked on its tail alone.
+sed -i 's/Il crie : «/Il affirme : «/' "$FR_NEST_WS/notes/nested.md"
+runcap "$SCRIPT_DIR/verify-quotes.sh" "$FR_NEST_WS"
+expect_exit "verify-quotes: nested guillemets with a wrong lead-in -> exit 1" 1
+expect_json_field "verify-quotes: wrong lead-in is still scanned (checked=1)" "$LAST_STDOUT" "checked" "1"
+expect_json_field "verify-quotes: wrong lead-in is caught (fail=1)" "$LAST_STDOUT" "fail" "1"
+
+# The other nesting order: guillemets outside, curly quotes inside.
+cat > "$FR_NEST_WS/notes/nested.md" << 'EOF'
+Dit autrement : « Il crie : “La phrase que nous allons citer se trouve sur cette page précise du livre” » (p. 2).
+EOF
+runcap "$SCRIPT_DIR/verify-quotes.sh" "$FR_NEST_WS"
+expect_exit "verify-quotes: reverse nesting -> exit 0" 0
+expect_json_field "verify-quotes: reverse nesting is scanned (checked=1)" "$LAST_STDOUT" "checked" "1"
+expect_json_field "verify-quotes: reverse nesting is verified (ok=1)" "$LAST_STDOUT" "ok" "1"
 echo
 
 # =====================================================================
