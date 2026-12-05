@@ -68,6 +68,7 @@ function fold_accents(s) {
 
 function normalize(s,    r) {
   r = fold_accents(s)
+  gsub(/ | /, " ", r)
   gsub(/“/, "\"", r)
   gsub(/”/, "\"", r)
   gsub(/‘/, "'", r)
@@ -101,18 +102,11 @@ function first_n_words(s, n,    c, arr, out, i, lim) {
   return out
 }
 
-# Extracts quoted spans (>=5 words) from a line. Curly double quotes, French
-# guillemets « » and low-9 quotes „ are folded to single-byte sentinels first,
-# then the scan tracks nesting depth: a typographic quote nested inside another
-# one no longer desynchronises the pairing. Folding every mark to a plain `"`
-# used to pair the lead-in with the opening guillemet, so the quotation itself
-# was either never compared (checked=0, exit 0 — a silent green light) or
-# replaced by its tail. Nested marks are consistent — « … » inside “ … ” — so
-# depth counting is the cheap correct answer. The returned text is used only
-# for the human-readable preview.
+# Extract complete outer quotes of at least five words. Single-byte tokens
+# preserve delimiter types on both byte-oriented and Unicode-aware awk.
 function emit_span(n, conv, start, i,    span) {
   span = substr(conv, start + 1, i - start - 1)
-  gsub(/\001|\002/, "", span)
+  gsub(/[\001-\005"]/, "", span)
   gsub(/^[[:blank:]]+|[[:blank:]]+$/, "", span)
   if (wordcount(span) >= 5) {
     n++
@@ -121,39 +115,31 @@ function emit_span(n, conv, start, i,    span) {
   return n
 }
 
-function extract_quotes(line,    conv, i, c, depth, start, n) {
+function extract_quotes(line,    conv, i, mark, depth, start, n, closing, is_opener) {
   conv = line
-  gsub(/“|«|„/, "\001", conv)   # openers -> one sentinel
-  gsub(/”|»/, "\002", conv)     # closers -> another
+  gsub(/“/, "\001", conv)
+  gsub(/”/, "\002", conv)
+  gsub(/«/, "\003", conv)
+  gsub(/»/, "\004", conv)
+  gsub(/„/, "\005", conv)
   n = 0
   depth = 0
-  start = 0
   for (i = 1; i <= length(conv); i++) {
-    c = substr(conv, i, 1)
-    if (c == "\001") {
-      if (depth == 0) {
-        start = i
-        depth = 1
-      } else {
-        depth++
-      }
-    } else if (c == "\002") {
-      if (depth == 1) {
-        n = emit_span(n, conv, start, i)
-        depth = 0
-      } else if (depth > 1) {
-        depth--
-      }
-    } else if (c == "\"") {
-      # A straight double quote is both opener and closer; outside any
-      # typographic pair it toggles, and inside one it is left alone.
-      if (depth == 0) {
-        start = i
-        depth = 1
-      } else if (depth == 1) {
-        n = emit_span(n, conv, start, i)
-        depth = 0
-      }
+    mark = substr(conv, i, 1)
+    # Both " and “ can close a quote or open a new one, depending on context.
+    if (depth > 0 && mark == closing[depth]) {
+      depth--
+      if (depth == 0) n = emit_span(n, conv, start, i)
+      continue
+    }
+    is_opener = mark == "\001" || mark == "\003" || mark == "\005" || mark == "\""
+    if (is_opener) {
+      if (depth == 0) start = i
+      depth++
+      if (mark == "\001") closing[depth] = "\002"
+      else if (mark == "\003") closing[depth] = "\004"
+      else if (mark == "\005") closing[depth] = "\001"
+      else closing[depth] = "\""
     }
   }
   return n
@@ -197,6 +183,8 @@ in_fence { next }
 
 {
   line = $0
+  # French typography uses regular and narrow no-break spaces near punctuation.
+  gsub(/ | /, " ", line)
   # Page citation marker. The range separator accepts the ASCII hyphen plus the
   # typographic en dash (U+2013) and em dash (U+2014): French documents usually
   # print ranges as (pp. 12–15). The dashes are spelled out as alternatives, not

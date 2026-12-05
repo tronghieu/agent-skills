@@ -633,7 +633,9 @@ expect_json_field "verify-quotes: nested guillemets are verified (ok=1)" "$LAST_
 
 # Same note, opening words altered: the lead-in is part of the quote, and the
 # quotation must not be checked on its tail alone.
-sed -i 's/Il crie : «/Il affirme : «/' "$FR_NEST_WS/notes/nested.md"
+cat > "$FR_NEST_WS/notes/nested.md" << 'EOF'
+Comme le note le narrateur : “Il affirme : « La phrase que nous allons citer se trouve sur cette page précise du livre »” (p. 2).
+EOF
 runcap "$SCRIPT_DIR/verify-quotes.sh" "$FR_NEST_WS"
 expect_exit "verify-quotes: nested guillemets with a wrong lead-in -> exit 1" 1
 expect_json_field "verify-quotes: wrong lead-in is still scanned (checked=1)" "$LAST_STDOUT" "checked" "1"
@@ -647,6 +649,27 @@ runcap "$SCRIPT_DIR/verify-quotes.sh" "$FR_NEST_WS"
 expect_exit "verify-quotes: reverse nesting -> exit 0" 0
 expect_json_field "verify-quotes: reverse nesting is scanned (checked=1)" "$LAST_STDOUT" "checked" "1"
 expect_json_field "verify-quotes: reverse nesting is verified (ok=1)" "$LAST_STDOUT" "ok" "1"
+
+cat > "$FR_NEST_WS/notes/nested.md" << 'EOF'
+„La phrase que nous allons citer“ (p. 2).
+« Il crie : „La phrase que nous allons citer“ » (p. 2).
+“Il crie : "La phrase que nous allons citer"” (p. 2).
+"Il crie : « La phrase que nous allons citer »" (p. 2).
+« La phrase que nous allons citer » (p. 2).
+EOF
+runcap "$SCRIPT_DIR/verify-quotes.sh" "$FR_NEST_WS"
+expect_exit "verify-quotes: low-9, mixed delimiters and no-break spacing -> exit 0" 0
+expect_json_field "verify-quotes: all five typographic citations are scanned" "$LAST_STDOUT" "checked" "5"
+expect_json_field "verify-quotes: all five typographic citations match" "$LAST_STDOUT" "ok" "5"
+
+cat > "$FR_NEST_WS/notes/nested.md" << 'EOF'
+“Il affirme : "La phrase que nous allons citer"” (p. 2).
+"Il affirme : « La phrase que nous allons citer »" (p. 2).
+EOF
+runcap "$SCRIPT_DIR/verify-quotes.sh" "$FR_NEST_WS"
+expect_exit "verify-quotes: wrong lead-ins with mixed delimiters -> exit 1" 1
+expect_json_field "verify-quotes: both wrong lead-ins are scanned" "$LAST_STDOUT" "checked" "2"
+expect_json_field "verify-quotes: both wrong lead-ins are caught" "$LAST_STDOUT" "fail" "2"
 echo
 
 # =====================================================================
