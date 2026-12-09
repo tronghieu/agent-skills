@@ -13,7 +13,7 @@ description: >-
   project. Do NOT use it for printable documents, normal web apps, or dashboards meant
   for individual users to interact with.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Interactive presentation builder

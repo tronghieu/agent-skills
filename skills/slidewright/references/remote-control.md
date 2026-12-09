@@ -18,6 +18,7 @@ The scaffolds copy it into every new deck.
 Then:
 
 1. Open the deck on the laptop through the server: `http://localhost:<port>/`.
+   Use `localhost`, not the LAN IP: only the laptop receives the deck token.
    For the HTML track, opening `index.html` as a file still works but has no remote.
 2. Scan the QR code with the phone camera. The phone must be on the same Wi-Fi.
    If the terminal QR code does not scan, open `http://localhost:<port>/__slidewright/qr`
@@ -52,7 +53,7 @@ to match the deck.
 ## How it works
 
 ```
-phone /remote?t=TOKEN ──ws role=remote──▶ relay ──ws role=deck──▶ deck page
+phone /remote?t=TOKEN ──ws role=remote──▶ relay ◀──ws role=deck, t=TOKEN── deck page
         ◀──────────── state (counter, title) ◀───────────────────
 ```
 
@@ -65,8 +66,9 @@ phone /remote?t=TOKEN ──ws role=remote──▶ relay ──ws role=deck─�
   battery.
 - The server injects `<script src="/__slidewright/client.js">` into the deck's
   HTML. The deck source does not load it, so the deck file stays standalone.
-- The relay forwards only `next`, `prev`, `first`, `last`, `goto`. Remote
-  connections without the right token get HTTP 403.
+  The script carries the token only when the laptop itself requests it.
+- The relay forwards only `next`, `prev`, `first`, `last`, `goto`. Every
+  connection without the right token gets HTTP 403, deck or remote.
 - The React plugin uses `apply: 'serve'`. It adds nothing to `npm run build`.
 - The HTML server serves only web asset types. It never serves `.md` files
   (speaker notes) or the `.mjs` server itself.
@@ -108,7 +110,7 @@ Vite plugin line, the deck API). Make those edits with the snippets above.
 | --- | --- |
 | Phone cannot open the URL | Not on the same network, or the venue Wi-Fi isolates clients. Use a phone hotspot and connect the laptop to it. Allow Node through the macOS/Windows firewall prompt. |
 | QR code points to the wrong IP | Several interfaces (VPN, Docker). The terminal lists other addresses. Restart with `--host <ip>` or `SLIDEWRIGHT_HOST=<ip>`. |
-| Yellow dot: "Chưa mở deck trên máy chiếu" | The deck is not open through the server. Open `http://localhost:<port>/`, not the file. |
+| Yellow dot: "Chưa mở deck trên máy chiếu" | The deck is not open through the server, or is open through the LAN IP. Open `http://localhost:<port>/`. |
 | "Không kết nối được…" after a restart | The token changed. Scan the new QR code, or use a fixed `--token`. |
 | Buttons work, but no counter, title, or previews | The deck is missing the `window.slidewright` API. Add it (see above). |
 | Previews blank or stuck on slide 1 | The deck has a script error in preview mode, or loads slowly on the phone. Open `http://<lan-ip>:<port>/?__swpreview` on the phone to see it alone. |

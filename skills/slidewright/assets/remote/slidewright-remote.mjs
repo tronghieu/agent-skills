@@ -21,7 +21,7 @@
 // that API still gets next/prev through simulated ArrowRight/ArrowLeft keydowns.
 //
 // Security: anyone on the same network who has the remote URL can change slides.
-// The URL carries a random token; the relay refuses remote connections without it.
+// The URL carries a random token; the relay refuses every WebSocket (deck or remote) without it.
 
 import { createServer } from 'node:http'
 import { createHash, randomBytes } from 'node:crypto'
@@ -358,6 +358,8 @@ class Socket {
 
 const ACTIONS = new Set(['next', 'prev', 'first', 'last', 'goto'])
 
+const isLoopback = (req) => /^(127\.|::1$|::ffff:127\.)/.test(req.socket.remoteAddress ?? '')
+
 export function createRelay({ token = randomBytes(6).toString('hex') } = {}) {
   const decks = new Set()
   const remotes = new Set()
@@ -382,7 +384,7 @@ export function createRelay({ token = randomBytes(6).toString('hex') } = {}) {
     if (url.pathname !== `${BASE}/ws`) return false
     const role = url.searchParams.get('role')
     const key = req.headers['sec-websocket-key']
-    const authorised = role === 'deck' || (role === 'remote' && url.searchParams.get('t') === token)
+    const authorised = (role === 'deck' || role === 'remote') && url.searchParams.get('t') === token
     if (!key || !authorised) {
       raw.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n')
       return true
@@ -437,7 +439,7 @@ export function createRelay({ token = randomBytes(6).toString('hex') } = {}) {
     }
     if (url.pathname === `${BASE}/qr`) {
       // The page shows the token, so only the laptop itself may open it.
-      const local = /^(127\.|::1$|::ffff:127\.)/.test(req.socket.remoteAddress ?? '')
+      const local = isLoopback(req)
       if (!local || !remoteUrl) {
         res.writeHead(local ? 503 : 403, { 'Content-Type': 'text/plain; charset=utf-8' })
         res.end(local ? 'Remote URL not ready yet' : 'Open this page on the presenting laptop (localhost) only')
@@ -448,8 +450,9 @@ export function createRelay({ token = randomBytes(6).toString('hex') } = {}) {
       return true
     }
     if (url.pathname === `${BASE}/client.js`) {
+      // The deck token goes only to the laptop. LAN pages (the phone's slide previews) get none, so they never join the relay.
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' })
-      res.end(CLIENT_JS)
+      res.end(CLIENT_JS.replace('__TOKEN__', () => JSON.stringify(isLoopback(req) ? token : '')))
       return true
     }
     return false
@@ -632,7 +635,8 @@ const CLIENT_JS = `(() => {
     return;
   }
 
-  const url = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '${BASE}/ws?role=deck';
+  const token = __TOKEN__;
+  const url = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '${BASE}/ws?role=deck&t=' + encodeURIComponent(token);
   let ws = null, delay = 500, resizeTimer = null;
   const key = (k) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
   function sendState() {
@@ -658,7 +662,7 @@ const CLIENT_JS = `(() => {
   }
   window.addEventListener('slidewright:change', sendState);
   window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(sendState, 300); });
-  connect();
+  if (token) connect();
 })();
 `
 
