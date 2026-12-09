@@ -21,6 +21,12 @@ if [[ -z "$NAME" ]]; then
   exit 1
 fi
 
+# NAME becomes a path component: no separators, no leading dot or dash.
+if [[ ! "$NAME" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+  echo "Invalid deck name: $NAME (use letters, digits, '.', '_', '-'; start with a letter or digit)" >&2
+  exit 1
+fi
+
 TARGET_DIR="."
 TITLE="$NAME"
 shift || true
@@ -245,9 +251,8 @@ PYEOF
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cp "$SKILL_DIR/assets/remote/slidewright-remote.mjs" "$DECK_DIR/slidewright-remote.mjs"
 
-cat > "$DECK_DIR/$NAME-notes.md" <<NOTESEOF
-# $TITLE — speaker notes
-
+printf '# %s — speaker notes\n\n' "$TITLE" > "$DECK_DIR/$NAME-notes.md"
+cat >> "$DECK_DIR/$NAME-notes.md" <<'NOTESEOF'
 > Không chiếu. Dùng để chuẩn bị narrative, dàn bài, ghi chú nói.
 
 ## Dàn bài

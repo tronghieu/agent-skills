@@ -25,6 +25,12 @@ if [[ -z "$NAME" ]]; then
   exit 1
 fi
 
+# NAME becomes a path component: no separators, no leading dot or dash.
+if [[ ! "$NAME" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+  echo "Invalid deck name: $NAME (use letters, digits, '.', '_', '-'; start with a letter or digit)" >&2
+  exit 1
+fi
+
 TARGET_DIR="."
 DO_INSTALL=1
 shift || true
@@ -371,9 +377,8 @@ open(path, "w", encoding="utf-8").write(s)
 PYEOF
 fi
 
-cat > "$NAME-notes.md" <<NOTESEOF
-# $NAME — speaker notes
-
+printf '# %s — speaker notes\n\n' "$NAME" > "$NAME-notes.md"
+cat >> "$NAME-notes.md" <<'NOTESEOF'
 > Không chiếu. Dùng để chuẩn bị narrative, dàn bài, ghi chú nói.
 
 ## Dàn bài
