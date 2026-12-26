@@ -74,6 +74,13 @@ bash /mnt/skills/user/{skill-name}/scripts/{script}.sh [args]
 
 Start each skill at `metadata.version: "1.0.0"` in `SKILL.md`. Bump the patch version for fixes, the minor version for backward-compatible features, and the major version for changes that require users to change how they use the skill. Keep the version for typo-only edits. Rebuild the skill's ZIP whenever its version changes.
 
+### Internal and Installed Skills
+
+Only authored skills for public distribution belong in `skills/{skill-name}/`.
+
+- Do not commit third-party or tool-generated skills under `.agents/skills/`, `.claude/skills/`, or other dot-directories. Keep them gitignored or install them globally in `~/.agents/skills/`.
+- Set `metadata.internal: true` in `SKILL.md` for work-in-progress skills or local tool-generated skills on disk (such as `gitnexus`). `npx skills` skips internal skills during discovery. Coding agents still load them normally.
+
 ### Best Practices for Context Efficiency
 
 Skills are loaded on-demand — only the skill name and description are loaded at startup. The full `SKILL.md` loads into context only when the agent decides the skill is relevant. To minimize context usage:

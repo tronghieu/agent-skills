@@ -11,3 +11,9 @@ evals/
 # CV Scorer ships synthetic evaluation inputs; generated runs stay ignored above.
 !skills/cv-scorer/evals/
 !skills/cv-scorer/evals/**
+
+# Prevent installed or tool-generated project skills from publishing with skills/.
+.agents/
+.*/skills/
+.gitnexus/
+skills-lock.json
