@@ -1,6 +1,6 @@
 # Strategy Board
 
-**Ngôn ngữ:** [Tiếng Việt](./README.vi.md) | [English](./README.md) | [中文](./README.zh.md)
+**Ngôn ngữ:** [Tiếng Việt](./README.vi.md) | [English](./README.md) | [中文](./README.zh.md) | [Português (Brasil)](./README.pt.md)
 
 Biến một câu hỏi kinh doanh hệ trọng thành khuyến nghị có nguồn, được stress-test và đủ rõ để người điều hành thật sự lựa chọn.
 

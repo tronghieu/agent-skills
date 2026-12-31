@@ -1,6 +1,6 @@
 # Strategy Board
 
-**语言：** [中文](./README.zh.md) | [English](./README.md) | [Tiếng Việt](./README.vi.md)
+**语言：** [中文](./README.zh.md) | [English](./README.md) | [Tiếng Việt](./README.vi.md) | [Português (Brasil)](./README.pt.md)
 
 把一项重要商业问题转化为有来源、经压力测试、可供高管真正作出选择的建议。
 
