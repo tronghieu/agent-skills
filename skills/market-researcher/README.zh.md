@@ -1,6 +1,6 @@
 # Market Researcher
 
-**语言：** [中文](./README.zh.md) | [English](./README.md) | [Tiếng Việt](./README.vi.md)
+**语言：** [中文](./README.zh.md) | [English](./README.md) | [Tiếng Việt](./README.vi.md) | [Português (Brasil)](./README.pt.md)
 
 以新近、可引用的案头研究支持市场决策，而不是接受无法核验的聊天机器人答案。
 

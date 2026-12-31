@@ -1,6 +1,6 @@
 # SlideWright
 
-**Ngôn ngữ:** [Tiếng Việt](./README.vi.md) | [English](./README.md) | [中文](./README.zh.md)
+**Ngôn ngữ:** [Tiếng Việt](./README.vi.md) | [English](./README.md) | [中文](./README.zh.md) | [Português (Brasil)](./README.pt.md)
 
 Dựng slide web sẵn sàng để trình chiếu, giúp người nói dẫn dắt cả khán phòng.
 

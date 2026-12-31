@@ -1,6 +1,6 @@
 # SlideWright
 
-**语言：** [中文](./README.zh.md) | [English](./README.md) | [Tiếng Việt](./README.vi.md)
+**语言：** [中文](./README.zh.md) | [English](./README.md) | [Tiếng Việt](./README.vi.md) | [Português (Brasil)](./README.pt.md)
 
 构建适合投影的网页幻灯片，让演讲者主导整个现场。
 

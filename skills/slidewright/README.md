@@ -1,6 +1,6 @@
 # SlideWright
 
-**Language:** [English](./README.md) | [Tiếng Việt](./README.vi.md) | [中文](./README.zh.md)
+**Language:** [English](./README.md) | [Tiếng Việt](./README.vi.md) | [中文](./README.zh.md) | [Português (Brasil)](./README.pt.md)
 
 Build projection-ready web slides that let a live speaker lead the room.
 

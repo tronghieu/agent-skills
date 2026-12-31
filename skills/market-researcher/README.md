@@ -1,6 +1,6 @@
 # Market Researcher
 
-**Languages:** [English](./README.md) | [Tiếng Việt](./README.vi.md) | [中文](./README.zh.md)
+**Languages:** [English](./README.md) | [Tiếng Việt](./README.vi.md) | [中文](./README.zh.md) | [Português (Brasil)](./README.pt.md)
 
 Make a market decision from fresh, citation-backed desk research—not an uncheckable chatbot answer.
 
