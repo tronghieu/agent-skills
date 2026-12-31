@@ -1,6 +1,6 @@
 # Strategy Board
 
-**Language:** [English](./README.md) | [Tiếng Việt](./README.vi.md) | [中文](./README.zh.md)
+**Language:** [English](./README.md) | [Tiếng Việt](./README.vi.md) | [中文](./README.zh.md) | [Português (Brasil)](./README.pt.md)
 
 Turn a consequential business question into a sourced, stress-tested recommendation that an executive can genuinely choose from.
 
