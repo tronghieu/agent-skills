@@ -1,6 +1,6 @@
 # Market Researcher
 
-**Ngôn ngữ:** [Tiếng Việt](./README.vi.md) | [English](./README.md) | [中文](./README.zh.md)
+**Ngôn ngữ:** [Tiếng Việt](./README.vi.md) | [English](./README.md) | [中文](./README.zh.md) | [Português (Brasil)](./README.pt.md)
 
 Đưa ra quyết định thị trường dựa trên nghiên cứu bàn giấy mới, có trích nguồn—thay vì câu trả lời chatbot không thể kiểm chứng.
 

@@ -70,8 +70,8 @@ Para uma escolha realmente disputada, você pode convocar uma sessão da Boardro
 
 ## Skills complementares
 
-- **Precisa de muita evidência externa?** Use o [Market Researcher](../market-researcher/README.md) (em inglês) antes do conselho ou em paralelo para dimensionamento de mercado, mapeamento de concorrentes, sinais de demanda e pesquisa macro com citações; os achados com fonte podem alimentar a base de fatos.
-- **Precisa apresentar ao vivo o argumento aprovado?** Use o [SlideWright](../slidewright/README.md) (em inglês) depois da recomendação para montar uma apresentação web conduzida pelo apresentador. O Strategy Board fornece o argumento e os números com fonte; o SlideWright transforma esse material nos recursos visuais da apresentação.
+- **Precisa de muita evidência externa?** Use o [Market Researcher](../market-researcher/README.pt.md) antes do conselho ou em paralelo para dimensionamento de mercado, mapeamento de concorrentes, sinais de demanda e pesquisa macro com citações; os achados com fonte podem alimentar a base de fatos.
+- **Precisa apresentar ao vivo o argumento aprovado?** Use o [SlideWright](../slidewright/README.pt.md) depois da recomendação para montar uma apresentação web conduzida pelo apresentador. O Strategy Board fornece o argumento e os números com fonte; o SlideWright transforma esse material nos recursos visuais da apresentação.
 
 ## Limites
 
